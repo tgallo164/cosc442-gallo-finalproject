@@ -227,6 +227,29 @@ public class Floor implements FloorView {
         return count;
     }
 
+    /**
+     * @param percent minimum percentage of non-wall tiles that must be explored
+     * @return {@code true} if at least that percentage of the floor's non-wall tiles is explored
+     */
+    public boolean hasExploredAtLeast(int percent) {
+        if (percent < 0 || percent > 100) {
+            throw new IllegalArgumentException("percent must be 0..100");
+        }
+        int open = 0;
+        int exploredOpen = 0;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (tiles[y][x] != Terrain.WALL) {
+                    open++;
+                    if (explored[y][x]) {
+                        exploredOpen++;
+                    }
+                }
+            }
+        }
+        return open > 0 && exploredOpen * 100 >= open * percent;
+    }
+
     @Override
     public Position entrance() {
         return entrance;

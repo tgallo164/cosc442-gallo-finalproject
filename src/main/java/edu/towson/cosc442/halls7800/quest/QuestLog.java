@@ -97,8 +97,7 @@ public class QuestLog {
                 continue;
             }
             Floor floor = session.visitedFloor(depth);
-            int open = floor.openTileCount();
-            if (open > 0 && floor.exploredOpenTileCount() * 100 >= open * EXPLORED_PERCENT) {
+            if (floor.hasExploredAtLeast(EXPLORED_PERCENT)) {
                 count++;
             }
         }
