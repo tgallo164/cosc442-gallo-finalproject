@@ -10,8 +10,10 @@ import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Spreading fire. Tall grass can catch fire (from a firebolt, a flame vent, or a burning creature
@@ -63,7 +65,7 @@ public final class Hazards {
         if (contents.fires().isEmpty()) {
             return;
         }
-        List<Position> spreadTo = new ArrayList<>();
+        Set<Position> spreadTo = new LinkedHashSet<>();
         for (Map.Entry<Position, Integer> fire : List.copyOf(contents.fires().entrySet())) {
             Position p = fire.getKey();
             Creature victim = creatureAt(session, p);
