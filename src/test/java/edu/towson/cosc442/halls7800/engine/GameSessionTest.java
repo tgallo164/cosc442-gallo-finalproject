@@ -1,12 +1,18 @@
 package edu.towson.cosc442.halls7800.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
+import edu.towson.cosc442.halls7800.item.Gold;
+import edu.towson.cosc442.halls7800.engine.GamePhase;
+import edu.towson.cosc442.halls7800.util.RandomStream;
+import edu.towson.cosc442.halls7800.util.SplitMixRng;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -44,5 +50,39 @@ class GameSessionTest {
 
         assertEquals(Terrain.DOOR_OPEN, game.floor().terrainAt(new Position(3, 1)));
         assertEquals(new Position(2, 1), game.player().position());
+    }
+
+    @Test
+    void sessionSupportsCompanionFloorAndGoldState() {
+        assertTrue(game.recruitCompanion());
+        assertTrue(game.companion() != null);
+        assertFalse(game.recruitCompanion());
+
+        Position goldPosition = new Position(2, 1);
+        game.placeItem(goldPosition, new Gold(25));
+        assertTrue(game.itemsAt(goldPosition).get(0) instanceof Gold);
+        game.submit(new MoveCommand(Direction.EAST));
+        assertEquals(25, game.player().gold());
+
+        game.changeFloor(1);
+        assertEquals(1, game.depth());
+        assertTrue(game.visitedDepths().contains(1));
+        assertTrue(game.deepestReached() >= 1);
+    }
+
+    @Test
+    void sessionPublishesAndEndsRunsWithoutChangingBehavior() {
+        game.setSightRadius(5);
+        assertEquals(5, game.sightRadius());
+        assertThrows(IllegalArgumentException.class, () -> game.setSightRadius(-1));
+
+        game.setRng(RandomStream.EFFECTS, new SplitMixRng(123L));
+        game.message("Test message");
+        assertEquals("Test message", game.messages().lastText());
+        game.signal(GameEvent.Type.TURN_ENDED, game.player().position());
+
+        game.endGame(GamePhase.VICTORY, "Victory");
+        assertEquals(GamePhase.VICTORY, game.phase());
+        assertFalse(game.submit(new WaitCommand()).performed());
     }
 }
