@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.util.RandomStream;
 import edu.towson.cosc442.halls7800.util.SplitMixRng;
-import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Trap;
+import edu.towson.cosc442.halls7800.entity.Monster;
+import edu.towson.cosc442.halls7800.entity.MonsterType;
+import edu.towson.cosc442.halls7800.world.Position;
 import org.junit.jupiter.api.Test;
 
 class TrapCoverageTest {
@@ -43,5 +45,27 @@ class TrapCoverageTest {
 
         assertTrue(found >= 0);
         assertTrue(game.stats().trapsTriggered() >= 0);
+    }
+
+    @Test
+    void trapdoorCannotBypassLivingGuardian() {
+        FixedFloorSource source = new FixedFloorSource()
+                .add("Hub", "#####", "#@..#", "#####")
+                .add("Floor1", "#####", "#...#", "#####")
+                .add("Floor2", "#####", "#...#", "#####")
+                .add("Hydra", "#######", "#@...>#", "#######")
+                .add("Below", "#####", "#<..#", "#####");
+        GameSession game = new GameSession(4L, source, "Tester");
+        game.changeFloor(3);
+        Monster hydra = new Monster(MonsterType.SPAGHETTI_HYDRA, new Position(5, 1), false);
+        game.addMonster(hydra);
+        Trap trapdoor = new Trap(Trap.Type.TRAPDOOR, false);
+
+        Traps.trigger(game, trapdoor);
+
+        assertEquals(3, game.depth());
+        assertTrue(hydra.isAlive());
+        assertEquals(30, game.player().hp());
+        assertTrue(game.messages().lastText().contains("sealed"));
     }
 }

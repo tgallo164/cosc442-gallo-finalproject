@@ -70,11 +70,14 @@ public final class Traps {
                 session.message("The floor glows and the room shifts around you!");
             }
             case TRAPDOOR -> {
-                int damage = player.takeDamage(3);
-                if (player.isAlive() && depth < session.deepestDepth() - 1) {
+                if (session.livingBoss() != null) {
+                    session.message("The trapdoor stays sealed beneath you. A living guardian bars the way.");
+                } else if (player.isAlive() && depth < session.deepestDepth() - 1) {
+                    int damage = player.takeDamage(3);
                     session.message("The floor gives way beneath you! You fall, taking " + damage + " damage.");
                     session.changeFloor(depth + 1);
                 } else {
+                    int damage = player.takeDamage(3);
                     session.message("A trapdoor creaks open beneath you, but it is jammed. You take " + damage + " damage.");
                 }
             }
