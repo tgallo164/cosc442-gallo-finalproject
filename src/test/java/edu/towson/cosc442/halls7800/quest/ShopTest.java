@@ -6,11 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Identification;
+import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.item.ItemGenerator;
 import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.item.QuestItem;
 import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.item.Weapon;
+import edu.towson.cosc442.halls7800.item.Armor;
 import edu.towson.cosc442.halls7800.util.SplitMixRng;
 import edu.towson.cosc442.halls7800.world.Position;
 import org.junit.jupiter.api.Test;
@@ -63,6 +65,66 @@ class ShopTest {
         assertTrue(Shop.label(new Potion(Potion.Kind.HEALING, 1)).contains("potion of"));
         assertTrue(Shop.label(new Scroll(Scroll.Kind.INTROSPECTION, 1)).contains("scroll of"));
         assertTrue(Shop.label(weapon).contains("dagger"));
+    }
+
+    @Test
+    void fullPackDoesNotSpendGoldOrRemoveStock() {
+        Shop shop = shop();
+        Player player = new Player("Ada", new Position(1, 1));
+        Identification identification = new Identification(new SplitMixRng(4));
+        Item armorItem = null;
+        int armorIndex = -1;
+        for (int i = 0; i < shop.stock().size(); i++) {
+            if (shop.stock().get(i) instanceof Armor) {
+                armorItem = shop.stock().get(i);
+                armorIndex = i;
+                break;
+            }
+        }
+
+        for (int i = 0; i < player.inventory().capacity(); i++) {
+            player.inventory().add(new Weapon(Weapon.Kind.DAGGER, i, true));
+        }
+        int price = Shop.buyPrice(armorItem);
+        player.addGold(price);
+
+        String result = shop.buy(armorIndex, player, identification);
+
+        assertTrue(result.contains("pack's full"));
+        assertEquals(price, player.gold());
+        assertTrue(shop.stock().contains(armorItem));
+        assertTrue(player.inventory().isFull());
+    }
+
+    @Test
+    void fullPackStillAllowsPurchaseWhenItemStacksWithExistingItem() {
+        Shop shop = shop();
+        Player player = new Player("Ada", new Position(1, 1));
+        Identification identification = new Identification(new SplitMixRng(5));
+        Potion healing = new Potion(Potion.Kind.HEALING, 1);
+        player.inventory().add(healing);
+        for (int i = 1; i < player.inventory().capacity(); i++) {
+            player.inventory().add(new Weapon(Weapon.Kind.DAGGER, i, true));
+        }
+        Potion stockPotion = null;
+        int stockIndex = -1;
+        for (int i = 0; i < shop.stock().size(); i++) {
+            if (shop.stock().get(i) instanceof Potion potion
+                    && potion.kind() == Potion.Kind.HEALING) {
+                stockPotion = potion;
+                stockIndex = i;
+                break;
+            }
+        }
+        int price = Shop.buyPrice(stockPotion);
+        player.addGold(price);
+
+        String result = shop.buy(stockIndex, player, identification);
+
+        assertTrue(result.contains("You buy"));
+        assertEquals(0, player.gold());
+        assertFalse(shop.stock().contains(stockPotion));
+        assertEquals(2, healing.quantity());
     }
 
     private static Shop shop() {
