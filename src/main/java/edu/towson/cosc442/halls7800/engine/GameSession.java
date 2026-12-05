@@ -136,6 +136,7 @@ public class GameSession {
         }
         CommandResult result;
         if (player.effects().has(EffectType.STUNNED)) {
+            recording.add(command.encode());
             result = CommandResult.acted(player.actionCost(), "You are stunned and cannot act!");
         } else {
             recording.add(command.encode());

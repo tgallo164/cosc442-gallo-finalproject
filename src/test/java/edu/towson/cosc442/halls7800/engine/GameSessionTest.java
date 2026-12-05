@@ -13,6 +13,9 @@ import edu.towson.cosc442.halls7800.item.Gold;
 import edu.towson.cosc442.halls7800.engine.GamePhase;
 import edu.towson.cosc442.halls7800.util.RandomStream;
 import edu.towson.cosc442.halls7800.util.SplitMixRng;
+import edu.towson.cosc442.halls7800.effect.EffectType;
+import edu.towson.cosc442.halls7800.world.Trap;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -84,5 +87,22 @@ class GameSessionTest {
         game.endGame(GamePhase.VICTORY, "Victory");
         assertEquals(GamePhase.VICTORY, game.phase());
         assertFalse(game.submit(new WaitCommand()).performed());
+    }
+
+    @Test
+    void stunnedTurnAttemptsAreRecordedForReplay() {
+        Position snarePosition = new Position(2, 1);
+        game.contents().addTrap(snarePosition, new Trap(Trap.Type.SNARE, false));
+
+        assertTrue(game.submit(new MoveCommand(Direction.EAST)).performed());
+        assertTrue(game.player().effects().has(EffectType.STUNNED));
+
+        assertTrue(game.submit(new MoveCommand(Direction.EAST)).performed());
+        assertFalse(game.player().effects().has(EffectType.STUNNED));
+
+        game.floor().setTerrain(new Position(3, 1), Terrain.FLOOR);
+        assertTrue(game.submit(new MoveCommand(Direction.EAST)).performed());
+        assertEquals(new Position(3, 1), game.player().position());
+        assertEquals(List.of("M:EAST", "M:EAST", "M:EAST"), game.recording());
     }
 }
