@@ -266,6 +266,11 @@ public abstract class Creature extends Actor {
         return base + "s";
     }
 
+    /**
+     * Returns a compact debugging representation with position and current/max hit points.
+     *
+     * @return creature name, position, and health
+     */
     @Override
     public String toString() {
         return name + "@" + position + " " + hp + "/" + maxHp;

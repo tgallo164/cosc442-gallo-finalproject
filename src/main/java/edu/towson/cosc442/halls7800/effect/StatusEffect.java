@@ -58,6 +58,11 @@ public class StatusEffect {
         return remaining <= 0;
     }
 
+    /**
+     * Returns a compact debugging representation of the effect, remaining duration, and magnitude.
+     *
+     * @return effect name and state
+     */
     @Override
     public String toString() {
         return type.displayName() + "(" + remaining + (magnitude != 0 ? ", " + magnitude : "") + ")";

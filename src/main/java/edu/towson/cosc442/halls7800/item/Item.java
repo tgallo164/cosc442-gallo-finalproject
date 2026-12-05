@@ -118,6 +118,11 @@ public abstract class Item {
         return copyWithQuantity(count);
     }
 
+    /**
+     * Returns a compact debugging representation of the item class and stack quantity.
+     *
+     * @return item class name and quantity
+     */
     @Override
     public String toString() {
         return getClass().getSimpleName() + "x" + quantity;
