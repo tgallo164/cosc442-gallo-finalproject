@@ -16,6 +16,7 @@ import edu.towson.cosc442.halls7800.util.Rng;
 import edu.towson.cosc442.halls7800.util.SplitMixRng;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
+import edu.towson.cosc442.halls7800.effect.StatusEffect;
 import org.junit.jupiter.api.Test;
 
 class CreatureAndPlayerTest {
@@ -186,5 +187,38 @@ class CreatureAndPlayerTest {
         assertTrue(companion.meleeAttack().maxDamage() >= 6);
         companion.recordKill();
         assertEquals(1, companion.kills());
+    }
+
+    @Test
+    void creatureVerbGrammarCoversSpacesAndIrregularVerbs() {
+        Player player = new Player("Ada", new Position(1, 1));
+        Monster rat = new Monster(MonsterType.GIANT_RAT, new Position(2, 2), false);
+
+        assertEquals("are", player.verb("are"));
+        assertEquals("is", rat.verb("are"));
+        assertEquals("has", rat.verb("have"));
+        assertEquals("hit", player.verb("hit"));
+        assertEquals("The giant rat hits", rat.subject() + " " + rat.verb("hit"));
+        assertEquals("turns to", rat.verb("turn to"));
+    }
+
+    @Test
+    void playerPerksAndLowHealthDamageModifiers() {
+        Player player = new Player("Ada", new Position(1, 1));
+        Rng rng = new SplitMixRng(7L);
+        player.gainExperience(976, rng);
+
+        assertTrue(player.level() >= 1);
+        while (!player.perkChoices().isEmpty()) {
+            Perk choice = player.perkChoices().get(0);
+            assertTrue(player.choosePerk(choice, rng));
+            assertFalse(player.choosePerk(choice, rng));
+        }
+
+        player.takeDamage(player.hp() - 5);
+        assertTrue(player.accuracy() >= 0);
+        assertTrue(player.evasion() >= 0);
+        assertTrue(player.thrownDamageBonus() >= 0);
+        assertTrue(player.attackCost() >= 1);
     }
 }

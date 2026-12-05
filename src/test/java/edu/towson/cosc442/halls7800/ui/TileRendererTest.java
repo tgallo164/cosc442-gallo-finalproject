@@ -15,6 +15,8 @@ import edu.towson.cosc442.halls7800.world.Trap;
 import edu.towson.cosc442.halls7800.world.Zone;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
 
 class TileRendererTest {
@@ -55,4 +57,5 @@ class TileRendererTest {
         assertNotEquals(hash, TileRenderer.hash(34, 12));
         assertTrue(hash >= 0);
     }
+
 }

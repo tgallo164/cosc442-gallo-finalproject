@@ -61,6 +61,45 @@ class TitleScreenTest {
         assertEquals(List.of(), calls);
     }
 
+    @Test
+    void nameBackspaceDifficultyAndMenuBoundaries() {
+        List<String> calls = new ArrayList<>();
+        TitleScreen screen = screen(actions(calls), "Ada", true);
+
+        screen.keyPressed(KeyCode.LEFT);
+        screen.keyPressed(KeyCode.LEFT);
+        screen.keyPressed(KeyCode.LEFT);
+        screen.keyPressed(KeyCode.RIGHT);
+        screen.keyPressed(KeyCode.BACK_SPACE);
+        screen.keyTyped("");
+        screen.keyTyped("@");
+        screen.keyTyped("Z");
+        screen.keyPressed(KeyCode.UP);
+        screen.keyPressed(KeyCode.DOWN);
+        screen.keyPressed(KeyCode.ENTER);
+
+        assertEquals(List.of("continue"), calls);
+    }
+
+    @Test
+    void highScoresAchievementsAndStatisticsScreensDismiss() {
+        for (KeyCode key : new KeyCode[] {KeyCode.DOWN, KeyCode.DOWN, KeyCode.DOWN,
+                KeyCode.DOWN, KeyCode.ENTER, KeyCode.ESCAPE}) {
+            List<String> calls = new ArrayList<>();
+            TitleScreen screen = screen(actions(calls), "Ada", false);
+            screen.keyPressed(key);
+        }
+
+        List<String> calls = new ArrayList<>();
+        TitleScreen screen = screen(actions(calls), "Ada", false);
+        screen.keyPressed(KeyCode.DOWN);
+        screen.keyPressed(KeyCode.DOWN);
+        screen.keyPressed(KeyCode.DOWN);
+        screen.keyPressed(KeyCode.ENTER);
+        screen.keyPressed(KeyCode.SPACE);
+        assertEquals(List.of(), calls);
+    }
+
     private static TitleScreen screen(TitleScreen.Actions actions, String name, boolean hasSave) {
         return new TitleScreen(actions, name, Difficulty.UNDERGRADUATE, hasSave,
                 new HighScoreTable(), Set.of(), new LifetimeStats(), 0, null);

@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.util.SplitMixRng;
+import edu.towson.cosc442.halls7800.quest.Quest;
+import edu.towson.cosc442.halls7800.engine.GamePhase;
+import edu.towson.cosc442.halls7800.engine.Difficulty;
 import org.junit.jupiter.api.Test;
 
 class ProgressionTest {
@@ -59,5 +62,24 @@ class ProgressionTest {
             assertFalse(achievement.title().isEmpty());
             assertFalse(achievement.description().isEmpty());
         }
+    }
+
+    @Test
+    void scoreCalculatorUsesDepthExperienceGoldBossesAndVictory() {
+        GameSession game = new GameSession(1L,
+                new FixedFloorSource().add("Room", "#####", "#@..#", "#####"), "Tester");
+        int base = ScoreCalculator.score(game);
+        assertTrue(base >= 0);
+
+        game.player().addExperience(20);
+        game.player().addGold(100);
+        game.stats().recordBoss();
+        game.stats().addGoldCollected(100);
+        game.quests().get(Quest.Id.CARTOGRAPHY).start();
+        game.quests().get(Quest.Id.CARTOGRAPHY).setProgress(3);
+        game.quests().get(Quest.Id.CARTOGRAPHY).complete();
+        game.endGame(GamePhase.VICTORY, "Winner");
+
+        assertTrue(ScoreCalculator.score(game) > base);
     }
 }
