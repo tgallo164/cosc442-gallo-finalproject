@@ -92,6 +92,7 @@ public final class Conversations {
                         + "it worth your while.\"";
             }
             case ACTIVE -> {
+                log.update(session);
                 return "Archivist Dehlinger: \"Any luck with those requirements? You have " + pages.progress()
                         + " of 3 pages. Without them, nobody here agrees on what we're building.\"";
             }

@@ -9,6 +9,7 @@ import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.entity.Npc;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.item.QuestItem;
 import org.junit.jupiter.api.Test;
 
 class ConversationsTest {
@@ -90,5 +91,24 @@ class ConversationsTest {
         game.quests().get(Quest.Id.TRANSLATION).setProgress(5);
         assertFalse(Conversations.talk(game,
                 new Npc(Npc.Role.SCRIBE, new Position(3, 1))).isEmpty());
+    }
+
+    @Test
+    void archivistRefreshesProgressForStackedRequirementsPages() {
+        GameSession game = game();
+        Quest pages = game.quests().get(Quest.Id.LOST_REQUIREMENTS);
+        pages.start();
+        assertEquals(Quest.State.ACTIVE, pages.state());
+        assertEquals(0, pages.progress());
+
+        game.player().inventory().add(
+                new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 3));
+
+        String dialogue = Conversations.talk(game,
+                new Npc(Npc.Role.ARCHIVIST, new Position(3, 1)));
+
+        assertTrue(dialogue.contains("3 of 3 pages"));
+        assertEquals(Quest.State.READY, pages.state());
+        assertEquals(3, pages.progress());
     }
 }
