@@ -3,6 +3,8 @@ package edu.towson.cosc442.halls7800.world;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -20,6 +22,7 @@ public class Floor implements FloorView {
     private final Terrain[][] tiles;
     private final boolean[][] visible;
     private final boolean[][] explored;
+    private final Map<Position, Integer> shrineAltarCharges = new LinkedHashMap<>();
     private final List<Room> rooms = new ArrayList<>();
     private Position entrance;
     private Position exit;
@@ -100,6 +103,53 @@ public class Floor implements FloorView {
     public void setTerrain(Position p, Terrain terrain) {
         checkBounds(p);
         tiles[p.y()][p.x()] = Objects.requireNonNull(terrain, "terrain");
+        if (terrain == Terrain.ALTAR) {
+            if (depth >= 1 && depth <= 9) {
+                shrineAltarCharges.putIfAbsent(p, 3);
+            } else {
+                shrineAltarCharges.put(p, 0);
+            }
+        } else {
+            shrineAltarCharges.remove(p);
+        }
+    }
+
+    /**
+     * @param p a tile
+     * @return {@code true} if this is a powered shrine altar
+     */
+    public boolean isShrineAltar(Position p) {
+        return terrainAt(p) == Terrain.ALTAR && depth >= 1 && depth <= 9;
+    }
+
+    /**
+     * @param p a shrine altar tile
+     * @return remaining charges, or 0 for a tile with no shrine power
+     */
+    public int shrineAltarCharges(Position p) {
+        if (terrainAt(p) != Terrain.ALTAR) {
+            return 0;
+        }
+        return shrineAltarCharges.getOrDefault(p, depth >= 1 && depth <= 9 ? 3 : 0);
+    }
+
+    /**
+     * Uses charges from a shrine altar.
+     *
+     * @param p altar tile
+     * @param count charges to use
+     * @return {@code true} if the altar had enough charges
+     */
+    public boolean useShrineAltarCharges(Position p, int count) {
+        if (!isShrineAltar(p) || count < 1) {
+            return false;
+        }
+        int remaining = shrineAltarCharges(p);
+        if (remaining < count) {
+            return false;
+        }
+        shrineAltarCharges.put(p, remaining - count);
+        return true;
     }
 
     /**
