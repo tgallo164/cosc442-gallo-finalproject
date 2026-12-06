@@ -86,6 +86,23 @@ public final class ResidentPlacer {
     }
 
     /**
+     * Puts The Old Man in the basement's entrance room.
+     *
+     * @param floor the basement floor
+     * @param contents its starting contents
+     */
+    public static void placeOldMan(Floor floor, FloorContents contents) {
+        Room entrance = floor.roomWithRole(Room.Role.ENTRANCE);
+        if (entrance == null) {
+            return;
+        }
+        Position spot = freeSpotNear(floor, contents, floor.entrance(), entrance);
+        if (spot != null) {
+            contents.addNpc(new Npc(Npc.Role.OLD_MAN, spot));
+        }
+    }
+
+    /**
      * Puts the Hollow Registrar in the middle of the Sanctum's hall.
      *
      * @param floor the Sanctum

@@ -132,6 +132,7 @@ public final class Examiner {
             case SCRIBE -> "Scribe Irani, reader of strange labels. Walk into them to talk.";
             case WARDEN -> "Warden Deng, who tests adventurers' resolve. Walk into them to talk.";
             case LOCKSMITH -> "Locksmith Taylor, who studies every lock in the Halls. Walk into them to talk.";
+            case OLD_MAN -> "The Old Man, a basement resident who offers a Master Sword. Walk into them to talk.";
             case TIGER_STATUE -> "A statue of a tiger in black and gold. Its nose looks lucky.";
             case NOTICE_BOARD -> "A notice board covered in flyers. Walk into it to read one.";
             case SIGN -> "A signpost. Walk into it to read it.";

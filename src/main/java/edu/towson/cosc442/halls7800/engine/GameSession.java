@@ -75,6 +75,7 @@ public class GameSession {
     private boolean shopOpen;
     private Companion companion;
     private boolean companionResting;
+    private boolean oldManSwordGiven;
     private Floor floor;
     private GamePhase phase = GamePhase.PLAYING;
     private int turn;
@@ -760,6 +761,31 @@ public class GameSession {
     /** @return the player */
     public Player player() {
         return player;
+    }
+
+    /** @return {@code true} if The Old Man has given the Master Sword this run */
+    public boolean hasReceivedMasterSword() {
+        return oldManSwordGiven;
+    }
+
+    /**
+     * Records and grants The Old Man's Master Sword.
+     *
+     * @return {@code true} if the sword was added to the player's inventory
+     */
+    public boolean receiveMasterSword() {
+        if (oldManSwordGiven) {
+            return true;
+        }
+        Weapon sword = new Weapon(Weapon.Kind.MASTER_SWORD, 0, true);
+        if (!player.inventory().canAdd(sword)) {
+            return false;
+        }
+        if (!player.inventory().add(sword)) {
+            return false;
+        }
+        oldManSwordGiven = true;
+        return true;
     }
 
     /**

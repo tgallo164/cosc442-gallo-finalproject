@@ -10,6 +10,7 @@ import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.entity.Npc;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.item.QuestItem;
+import edu.towson.cosc442.halls7800.item.Weapon;
 import org.junit.jupiter.api.Test;
 
 class ConversationsTest {
@@ -110,5 +111,42 @@ class ConversationsTest {
         assertTrue(dialogue.contains("3 of 3 pages"));
         assertEquals(Quest.State.READY, pages.state());
         assertEquals(3, pages.progress());
+    }
+
+    @Test
+    void oldManGivesOneMasterSwordWhenInventoryHasSpace() {
+        GameSession game = game();
+        Npc oldMan = new Npc(Npc.Role.OLD_MAN, new Position(3, 1));
+
+        String first = Conversations.talk(game, oldMan);
+        String second = Conversations.talk(game, oldMan);
+
+        assertEquals("The Old Man: \"It is dangerous to go alone. Take this\"", first);
+        assertTrue(second.contains("Use the Master Sword wisely"));
+        assertTrue(game.hasReceivedMasterSword());
+        assertEquals(1, game.player().inventory().ofType(Weapon.class).stream()
+                .filter(w -> w.kind() == Weapon.Kind.MASTER_SWORD)
+                .count());
+        Weapon sword = game.player().inventory().ofType(Weapon.class).stream()
+                .filter(w -> w.kind() == Weapon.Kind.MASTER_SWORD)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(20, sword.profile(100).minDamage());
+        assertEquals(20, sword.profile(100).maxDamage());
+    }
+
+    @Test
+    void oldManDoesNotGiveSwordWhenInventoryIsFull() {
+        GameSession game = game();
+        for (int i = 0; i < game.player().inventory().capacity(); i++) {
+            game.player().inventory().add(new Weapon(Weapon.Kind.DAGGER, 0, true));
+        }
+        Npc oldMan = new Npc(Npc.Role.OLD_MAN, new Position(3, 1));
+
+        String dialogue = Conversations.talk(game, oldMan);
+
+        assertEquals("The Old Man: \"Come back when you have enough inventory space\"", dialogue);
+        assertFalse(game.hasReceivedMasterSword());
+        assertEquals(game.player().inventory().capacity(), game.player().inventory().size());
     }
 }

@@ -8,6 +8,7 @@ import edu.towson.cosc442.halls7800.engine.Difficulty;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.engine.FloorSource;
 import edu.towson.cosc442.halls7800.engine.FloorContents;
+import edu.towson.cosc442.halls7800.entity.Npc;
 import edu.towson.cosc442.halls7800.world.Position;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -65,5 +66,16 @@ class DungeonGeneratorTest {
         assertTrue(tutorial.isTutorial());
         assertTrue(normal.deepestDepth() > 0);
         assertEquals(normal.floor().entrance(), normal.player().position());
+    }
+
+    @Test
+    void basementFloorContainsTheOldMan() {
+        ProceduralFloorSource source = new ProceduralFloorSource(77L);
+        Floor basement = source.createFloor(1);
+        FloorContents contents = source.populate(basement);
+
+        assertTrue(contents.npcs().stream()
+                .map(Npc::role)
+                .anyMatch(role -> role == Npc.Role.OLD_MAN));
     }
 }

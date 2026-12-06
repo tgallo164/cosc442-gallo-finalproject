@@ -89,6 +89,9 @@ public class ProceduralFloorSource implements FloorSource {
         if (depth == ResidentPlacer.WARDEN_DEPTH) {
             ResidentPlacer.placeWarden(floor, contents);
         }
+        if (depth == 1) {
+            ResidentPlacer.placeOldMan(floor, contents);
+        }
         long lootSeed = SeedDeriver.derive(runSeed, depth, RandomStream.LOOT);
         lootPlacer.place(floor, contents, new SplitMixRng(lootSeed));
         long trapSeed = SeedDeriver.derive(runSeed, depth, RandomStream.TRAPS);

@@ -31,6 +31,8 @@ public class Npc extends Creature {
         LOCKSMITH("Locksmith Taylor", '@', "#ff80c0", true),
         /** Runs the mutation trial in the Clockwork Stacks. */
         WARDEN("Warden Deng", '@', "#ff9f6a", true),
+        /** Gives the Master Sword in the basement entrance room. */
+        OLD_MAN("The Old Man", '@', "#d9c27a", true),
         /** A statue of a black-and-gold tiger that grants one blessing per run. */
         TIGER_STATUE("tiger statue", '&', "#f2c14e", false),
         /** The Atrium notice board, full of hints. */

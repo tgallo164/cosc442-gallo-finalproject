@@ -21,7 +21,8 @@ public class Weapon extends EquippableItem {
         RAPIER("rapier", 3, 7, 3, 15, 100, 4, 5, 50, "lunge at"),
         LONGSWORD("longsword", 5, 10, 0, 5, 100, 4, 6, 60, "cleave"),
         WAR_AXE("war axe", 6, 12, -1, 10, 100, 6, 5, 80, "hack"),
-        GREAT_HAMMER("great hammer", 8, 16, -2, 5, 150, 7, 4, 100, "smash");
+        GREAT_HAMMER("great hammer", 8, 16, -2, 5, 150, 7, 4, 100, "smash"),
+        MASTER_SWORD("master sword", 20, 20, 3, 20, 100, 11, 0, 500, "slash");
 
         private final String displayName;
         private final int minDamage;

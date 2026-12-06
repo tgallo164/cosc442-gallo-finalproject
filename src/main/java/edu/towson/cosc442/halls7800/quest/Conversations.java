@@ -65,6 +65,7 @@ public final class Conversations {
             case SCRIBE -> scribe(session);
             case LOCKSMITH -> locksmith(session);
             case WARDEN -> warden(session, npc);
+            case OLD_MAN -> oldMan(session);
             case TIGER_STATUE -> tigerStatue(session);
             case NOTICE_BOARD -> NOTICES[session.turn() % NOTICES.length];
             case SIGN -> npc.text();
@@ -228,6 +229,18 @@ public final class Conversations {
                 return "Locksmith Taylor: \"Validate your inputs, and never trust a lock you haven't tested.\"";
             }
         }
+    }
+
+    // ----- The Old Man: the basement Master Sword -----
+
+    private static String oldMan(GameSession session) {
+        if (session.hasReceivedMasterSword()) {
+            return "The Old Man: \"Use the Master Sword wisely.\"";
+        }
+        if (!session.receiveMasterSword()) {
+            return "The Old Man: \"Come back when you have enough inventory space\"";
+        }
+        return "The Old Man: \"It is dangerous to go alone. Take this\"";
     }
 
     // ----- Warden Deng: the mutation trial -----
