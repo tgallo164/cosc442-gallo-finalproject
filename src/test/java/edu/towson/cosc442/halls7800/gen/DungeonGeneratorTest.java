@@ -9,6 +9,7 @@ import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.engine.FloorSource;
 import edu.towson.cosc442.halls7800.engine.FloorContents;
 import edu.towson.cosc442.halls7800.entity.Npc;
+import edu.towson.cosc442.halls7800.world.Room;
 import edu.towson.cosc442.halls7800.world.Position;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -74,8 +75,20 @@ class DungeonGeneratorTest {
         Floor basement = source.createFloor(1);
         FloorContents contents = source.populate(basement);
 
-        assertTrue(contents.npcs().stream()
-                .map(Npc::role)
-                .anyMatch(role -> role == Npc.Role.OLD_MAN));
+        Npc oldMan = contents.npcs().stream()
+                .filter(npc -> npc.role() == Npc.Role.OLD_MAN)
+                .findFirst()
+                .orElseThrow();
+        Room room = basement.roomAt(oldMan.position());
+        assertTrue(room != null);
+        assertEquals(Room.Role.ORDINARY, room.role());
+
+        Floor repeatedBasement = source.createFloor(1);
+        FloorContents repeatedContents = source.populate(repeatedBasement);
+        Npc repeatedOldMan = repeatedContents.npcs().stream()
+                .filter(npc -> npc.role() == Npc.Role.OLD_MAN)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(oldMan.position(), repeatedOldMan.position());
     }
 }

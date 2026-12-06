@@ -22,5 +22,7 @@ public enum RandomStream {
     /** Where traps are placed on a new floor. */
     TRAPS,
     /** The Atrium shop's stock. */
-    SHOP
+    SHOP,
+    /** The Old Man's location on the basement floor. */
+    OLD_MAN
 }

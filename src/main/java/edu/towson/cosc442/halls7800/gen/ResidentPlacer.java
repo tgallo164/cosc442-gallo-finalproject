@@ -8,6 +8,9 @@ import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Room;
 import edu.towson.cosc442.halls7800.world.Terrain;
+import edu.towson.cosc442.halls7800.util.Rng;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Places the hand-picked characters of the Halls: the Atrium's residents, Warden Deng, the three
@@ -86,20 +89,45 @@ public final class ResidentPlacer {
     }
 
     /**
-     * Puts The Old Man in the basement's entrance room.
+     * Puts The Old Man in a randomly selected non-stair room on the basement floor.
      *
      * @param floor the basement floor
      * @param contents its starting contents
      */
-    public static void placeOldMan(Floor floor, FloorContents contents) {
-        Room entrance = floor.roomWithRole(Room.Role.ENTRANCE);
-        if (entrance == null) {
+    public static void placeOldMan(Floor floor, FloorContents contents, Rng rng) {
+        List<Room> availableRooms = new ArrayList<>();
+        for (Room room : floor.rooms()) {
+            if (room.role() == Room.Role.ORDINARY && hasFreeFloorTile(floor, contents, room)) {
+                availableRooms.add(room);
+            }
+        }
+        if (availableRooms.isEmpty()) {
             return;
         }
-        Position spot = freeSpotNear(floor, contents, floor.entrance(), entrance);
+        Room room = rng.pick(availableRooms);
+        List<Position> freeTiles = new ArrayList<>();
+        for (Position p : room.interior()) {
+            if (floor.terrainAt(p) == Terrain.FLOOR
+                    && contents.monsterAt(p) == null
+                    && contents.npcAt(p) == null) {
+                freeTiles.add(p);
+            }
+        }
+        Position spot = rng.pick(freeTiles);
         if (spot != null) {
             contents.addNpc(new Npc(Npc.Role.OLD_MAN, spot));
         }
+    }
+
+    private static boolean hasFreeFloorTile(Floor floor, FloorContents contents, Room room) {
+        for (Position p : room.interior()) {
+            if (floor.terrainAt(p) == Terrain.FLOOR
+                    && contents.monsterAt(p) == null
+                    && contents.npcAt(p) == null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
